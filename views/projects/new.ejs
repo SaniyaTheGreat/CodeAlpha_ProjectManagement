@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<div class="page-header"><h1>New Project</h1></div>
+<div class="form-card">
+  <form action="/projects" method="POST">
+    <div class="form-group">
+      <label>Project Name</label>
+      <input type="text" name="name" placeholder="e.g. Website Redesign" required/>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea name="description" rows="3" placeholder="What is this project about?"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Project Color</label>
+      <div class="color-picker">
+        <% ['#6366f1','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#8b5cf6','#14b8a6'].forEach(color => { %>
+          <label class="color-option">
+            <input type="radio" name="color" value="<%= color %>" <%= color === '#6366f1' ? 'checked' : '' %>/>
+            <span style="background:<%= color %>"></span>
+          </label>
+        <% }) %>
+      </div>
+    </div>
+    <button type="submit" class="btn-primary btn-block">Create Project</button>
+    <a href="/projects" class="btn-outline btn-block">Cancel</a>
+  </form>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,98 @@
+<%- include('partials/header') %>
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <a href="/projects/new" class="btn-primary">+ New Project</a>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">📁</div>
+    <div class="stat-info">
+      <h3><%= totalProjects %></h3>
+      <p>Total Projects</p>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-info">
+      <h3><%= totalTasks %></h3>
+      <p>My Tasks</p>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🎯</div>
+    <div class="stat-info">
+      <h3><%= doneTasks %></h3>
+      <p>Completed</p>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">⚠️</div>
+    <div class="stat-info">
+      <h3><%= overdueTasks %></h3>
+      <p>Overdue</p>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <!-- My Tasks -->
+  <div class="dashboard-card">
+    <h2>My Pending Tasks</h2>
+    <% if (myTasks.length === 0) { %>
+      <p class="empty-msg">No pending tasks! 🎉</p>
+    <% } %>
+    <% myTasks.forEach(task => { %>
+      <div class="task-item">
+        <div class="task-item-info">
+          <span class="priority-badge priority-<%= task.priority %>"><%= task.priority %></span>
+          <p><%= task.title %></p>
+          <small><%= task.project.name %></small>
+        </div>
+        <span class="status-badge status-<%= task.status %>"><%= task.status %></span>
+      </div>
+    <% }) %>
+  </div>
+
+  <!-- Notifications -->
+  <div class="dashboard-card">
+    <h2>Notifications</h2>
+    <% if (notifications.length === 0) { %>
+      <p class="empty-msg">No new notifications</p>
+    <% } %>
+    <% notifications.forEach(notif => { %>
+      <div class="notif-item">
+        <p>🔔 <%= notif.message %></p>
+        <form action="/notifications/<%= notif._id %>/read" method="POST">
+          <button type="submit" class="btn-sm">Mark read</button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<!-- Recent Projects -->
+<div class="section-header">
+  <h2>Recent Projects</h2>
+  <a href="/projects">View all</a>
+</div>
+<div class="projects-grid">
+  <% if (projects.length === 0) { %>
+    <div class="empty-state">
+      <p>No projects yet!</p>
+      <a href="/projects/new" class="btn-primary">Create your first project</a>
+    </div>
+  <% } %>
+  <% projects.slice(0,6).forEach(project => { %>
+    <a href="/projects/<%= project._id %>" class="project-card" style="border-top: 4px solid <%= project.color %>">
+      <h3><%= project.name %></h3>
+      <p><%= project.description || 'No description' %></p>
+      <div class="project-meta">
+        <span class="status-badge status-<%= project.status %>"><%= project.status %></span>
+        <span>by <%= project.owner.name %></span>
+      </div>
+    </a>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

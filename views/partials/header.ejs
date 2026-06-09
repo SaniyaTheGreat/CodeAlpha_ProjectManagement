@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %> | TaskFlow</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css"/>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+<% if (currentUser) { %>
+<nav class="sidebar">
+  <div class="sidebar-logo">Task<span>Flow</span></div>
+  <ul class="sidebar-nav">
+    <li><a href="/" class="<%= title === 'Dashboard' ? 'active' : '' %>">🏠 Dashboard</a></li>
+    <li><a href="/projects" class="<%= title === 'My Projects' ? 'active' : '' %>">📁 Projects</a></li>
+    <li><a href="/projects/new">➕ New Project</a></li>
+  </ul>
+  <div class="sidebar-user">
+    <div class="user-avatar"><%= currentUser.name.charAt(0).toUpperCase() %></div>
+    <div class="user-info">
+      <p><%= currentUser.name %></p>
+      <a href="/auth/logout">Logout</a>
+    </div>
+  </div>
+</nav>
+<div class="main-content">
+<% } %>
+
+<% if (success && success.length) { %>
+  <div class="alert alert-success"><%= success %></div>
+<% } %>
+<% if (error && error.length) { %>
+  <div class="alert alert-error"><%= error %></div>
+<% } %>

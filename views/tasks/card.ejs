@@ -1,0 +1,54 @@
+<div class="task-card" data-id="<%= task._id %>">
+  <div class="task-card-header">
+    <span class="priority-badge priority-<%= task.priority %>"><%= task.priority %></span>
+    <form action="/tasks/<%= task._id %>?_method=DELETE" method="POST" style="display:inline">
+      <input type="hidden" name="projectId" value="<%= project._id %>"/>
+      <button type="submit" class="delete-btn" onclick="return confirm('Delete task?')">✕</button>
+    </form>
+  </div>
+  <h4><%= task.title %></h4>
+  <% if (task.description) { %><p class="task-desc"><%= task.description %></p><% } %>
+  <div class="task-card-footer">
+    <% if (task.assignedTo) { %>
+      <div class="assignee-chip" title="<%= task.assignedTo.name %>">
+        <%= task.assignedTo.name.charAt(0).toUpperCase() %>
+      </div>
+    <% } %>
+    <% if (task.dueDate) { %>
+      <span class="due-date <%= new Date(task.dueDate) < new Date() && task.status !== 'done' ? 'overdue' : '' %>">
+        📅 <%= new Date(task.dueDate).toLocaleDateString('en-IN') %>
+      </span>
+    <% } %>
+    <span class="comment-count">💬 <%= task.comments.length %></span>
+  </div>
+
+  <!-- Quick status change -->
+  <form action="/tasks/<%= task._id %>/status" method="POST" class="status-form">
+    <input type="hidden" name="projectId" value="<%= project._id %>"/>
+    <select name="status" onchange="this.form.submit()" class="status-select">
+      <option value="todo" <%= task.status === 'todo' ? 'selected' : '' %>>📋 To Do</option>
+      <option value="in-progress" <%= task.status === 'in-progress' ? 'selected' : '' %>>⚡ In Progress</option>
+      <option value="review" <%= task.status === 'review' ? 'selected' : '' %>>🔍 Review</option>
+      <option value="done" <%= task.status === 'done' ? 'selected' : '' %>>✅ Done</option>
+    </select>
+  </form>
+
+  <!-- Comments -->
+  <% if (task.comments.length > 0) { %>
+    <div class="task-comments">
+      <% task.comments.slice(-2).forEach(comment => { %>
+        <div class="comment">
+          <strong><%= comment.user ? comment.user.name : 'User' %>:</strong>
+          <span><%= comment.text %></span>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <!-- Add Comment -->
+  <form action="/tasks/<%= task._id %>/comment" method="POST" class="comment-form">
+    <input type="hidden" name="projectId" value="<%= project._id %>"/>
+    <input type="text" name="text" placeholder="Add a comment..." class="comment-input"/>
+    <button type="submit" class="btn-sm">Send</button>
+  </form>
+</div>

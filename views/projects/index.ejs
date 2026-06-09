@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <h1>My Projects</h1>
+  <a href="/projects/new" class="btn-primary">+ New Project</a>
+</div>
+<div class="projects-grid">
+  <% if (projects.length === 0) { %>
+    <div class="empty-state">
+      <p>No projects yet! Create your first one.</p>
+      <a href="/projects/new" class="btn-primary">Create Project</a>
+    </div>
+  <% } %>
+  <% projects.forEach(project => { %>
+    <a href="/projects/<%= project._id %>" class="project-card" style="border-top: 4px solid <%= project.color %>">
+      <h3><%= project.name %></h3>
+      <p><%= project.description || 'No description' %></p>
+      <div class="project-meta">
+        <span class="status-badge status-<%= project.status %>"><%= project.status %></span>
+        <span>by <%= project.owner.name %></span>
+      </div>
+    </a>
+  <% }) %>
+</div>
+<%- include('../partials/footer') %>

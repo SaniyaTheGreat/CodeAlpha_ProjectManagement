@@ -1,0 +1,171 @@
+<%- include('../partials/header') %>
+<div class="board-header">
+  <div>
+    <h1 style="border-left: 4px solid <%= project.color %>; padding-left: 12px;"><%= project.name %></h1>
+    <p><%= project.description %></p>
+  </div>
+  <div class="board-actions">
+    <button class="btn-outline" onclick="toggleModal('addTaskModal')">+ Add Task</button>
+    <button class="btn-outline" onclick="toggleModal('addMemberModal')">👥 Add Member</button>
+    <a href="/projects/<%= project._id %>/edit" class="btn-outline">⚙️ Settings</a>
+  </div>
+</div>
+
+<!-- Members -->
+<div class="members-bar">
+  <span>Members:</span>
+  <% project.members.forEach(member => { %>
+    <div class="member-chip" title="<%= member.name %>"><%= member.name.charAt(0).toUpperCase() %></div>
+  <% }) %>
+</div>
+
+<!-- Kanban Board -->
+<div class="board" id="board">
+  <!-- TODO -->
+  <div class="board-column" data-status="todo">
+    <div class="column-header todo-header">
+      <h3>📋 To Do <span class="task-count"><%= todoTasks.length %></span></h3>
+    </div>
+    <div class="task-list" id="todo-list">
+      <% todoTasks.forEach(task => { %>
+        <%- include('../tasks/card', { task, project }) %>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- IN PROGRESS -->
+  <div class="board-column" data-status="in-progress">
+    <div class="column-header inprogress-header">
+      <h3>⚡ In Progress <span class="task-count"><%= inProgressTasks.length %></span></h3>
+    </div>
+    <div class="task-list" id="inprogress-list">
+      <% inProgressTasks.forEach(task => { %>
+        <%- include('../tasks/card', { task, project }) %>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- REVIEW -->
+  <div class="board-column" data-status="review">
+    <div class="column-header review-header">
+      <h3>🔍 Review <span class="task-count"><%= reviewTasks.length %></span></h3>
+    </div>
+    <div class="task-list" id="review-list">
+      <% reviewTasks.forEach(task => { %>
+        <%- include('../tasks/card', { task, project }) %>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- DONE -->
+  <div class="board-column" data-status="done">
+    <div class="column-header done-header">
+      <h3>✅ Done <span class="task-count"><%= doneTasks.length %></span></h3>
+    </div>
+    <div class="task-list" id="done-list">
+      <% doneTasks.forEach(task => { %>
+        <%- include('../tasks/card', { task, project }) %>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<!-- Add Task Modal -->
+<div id="addTaskModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Add New Task</h2>
+      <button onclick="toggleModal('addTaskModal')" class="modal-close">✕</button>
+    </div>
+    <form action="/tasks" method="POST">
+      <input type="hidden" name="projectId" value="<%= project._id %>"/>
+      <div class="form-group">
+        <label>Task Title</label>
+        <input type="text" name="title" placeholder="What needs to be done?" required/>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="3" placeholder="More details..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Assign To</label>
+          <select name="assignedTo">
+            <option value="">Unassigned</option>
+            <% project.members.forEach(member => { %>
+              <option value="<%= member._id %>"><%= member.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select name="priority">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status">
+            <option value="todo">To Do</option>
+            <option value="in-progress">In Progress</option>
+            <option value="review">Review</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" name="dueDate"/>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary btn-block">Create Task</button>
+    </form>
+  </div>
+</div>
+
+<!-- Add Member Modal -->
+<div id="addMemberModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Add Member</h2>
+      <button onclick="toggleModal('addMemberModal')" class="modal-close">✕</button>
+    </div>
+    <form action="/projects/<%= project._id %>/members" method="POST">
+      <div class="form-group">
+        <label>Member Email</label>
+        <input type="email" name="email" placeholder="team@email.com" required/>
+      </div>
+      <button type="submit" class="btn-primary btn-block">Add Member</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const projectId = '<%= project._id %>';
+  const socket = io();
+  socket.emit('join-project', projectId);
+
+  socket.on('task-update', (data) => {
+    showNotification('Task updated: ' + data.taskTitle);
+  });
+
+  socket.on('comment-added', (data) => {
+    showNotification('New comment on: ' + data.taskTitle);
+  });
+
+  socket.on('notification', (data) => {
+    showNotification(data.message);
+  });
+
+  function showNotification(msg) {
+    const notif = document.createElement('div');
+    notif.className = 'realtime-notif';
+    notif.textContent = '🔔 ' + msg;
+    document.body.appendChild(notif);
+    setTimeout(() => notif.remove(), 4000);
+  }
+</script>
+<%- include('../partials/footer') %>
